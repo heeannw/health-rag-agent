@@ -100,6 +100,13 @@ def main():
             SELECT setval(pg_get_serial_sequence('public.healty_benefit','id'),
                           (SELECT max(id) FROM public.healty_benefit), true)
         """)
+        # 원본 ID를 공유하는 1:0..1 관계. 원본 삭제/ID 변경은 제한합니다.
+        conn.execute("""
+            ALTER TABLE public.healty_benefit
+                ADD CONSTRAINT healty_benefit_benefit_id_fkey
+                FOREIGN KEY (id) REFERENCES public.benefit(id)
+                ON UPDATE RESTRICT ON DELETE RESTRICT
+        """)
         # 새로운 테이블이 API를 통해 공개되지 않도록 기존 테이블의 RLS 여부를 따릅니다.
         rls = conn.execute("""
             SELECT relrowsecurity FROM pg_class WHERE oid='public.benefit'::regclass
